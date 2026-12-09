@@ -15,6 +15,7 @@ def print_field(field_to_print: list):
         print(current)
     print(border)
 
+#create random goal coordinates
 def get_initial_coordinates():
     return random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1), random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1)
 
