@@ -44,16 +44,17 @@ Spielernamen optional, aber nett
 
 ## ToDo's
 
-1. Erstellen des Arrays
-2. Zielkugel zufällig im Array platzieren
+~~1. Erstellen des Arrays~~
+~~2. Zielkugel zufällig im Array platzieren~~
 3. Eingabe von Spielernamen
 4. Eingabe von Rundenanzahl
 5. Logik für das Werfen von Kugel
-   6. Zufällig 0-5 Felder weit
-   7. Orthogonale Bewegung von 0-1 Feldern
+   ~~6. Zufällig 0-5 Felder weit~~
+   7. Orthogonale Bewegung von 0-1 Feldern (unanbhängig von Zielkugel)
    8. Weiterschieben von Kugeln 
-9. Abwechselndes Werfen vom Rand
+9. Abwechselndes Werfen vom Rand (angeben von welchem Rand geworden werden soll)
 10. Spielende prüfen
     11. Aktuelle Runde = Rundenanzahl?
     12. Zielkugel nicht mehr auf dem Feld
 13. Prüfen ob eingegebene Koordinaten gültig sind (Randfeld)
+14. x und y in der Eingabe tauschen für mehr Verständlichkeit
