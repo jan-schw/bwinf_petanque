@@ -23,13 +23,7 @@ def create_initial_array():
     return [["0" for i in range(UPPER_BOUND)] for j in range(UPPER_BOUND)]
 
 def add_orthogonal(input_coordinate):
-    #orthogonal = 0
-
-    #print("target {}, input {}".format(input_coordinate))
-    #if target_coordinate != input_coordinate:
     orthogonal = random.randint(-1, 1)
-        #if target_coordinate < input_coordinate:
-            #orthogonal *= -1
 
     if input_coordinate + orthogonal < LOWER_BOUND or input_coordinate + orthogonal > UPPER_BOUND:
         orthogonal = 0
@@ -39,31 +33,9 @@ def add_orthogonal(input_coordinate):
 
 def throw(input_side, input_coordinate, player):
     force = random.randint(0, 5)
-    #orthogonal = random.randint(0, 1)
 
     #go from 1-13 to 0-12 due to zero indexed arrays
     final_x, final_y = input_coordinate - 1, input_coordinate - 1
-    #adjusted_coordinate = input_coordinate - 1
-
-    #throwing from top to bottom
-    # if input_x == LOWER_BOUND:
-    #     final_x += force
-    #     final_y += add_orthogonal(target_y, input_y)
-
-    #throwing from bottom to top
-    # elif input_x == UPPER_BOUND:
-    #     final_x -= force
-    #     final_y += add_orthogonal(target_y, input_y)
-
-    #throwing from left to right
-    # elif input_y == LOWER_BOUND:
-    #     final_x += add_orthogonal(target_x, input_x)
-    #     final_y += force
-
-    #throwing from right to left
-    # elif input_y == UPPER_BOUND:
-    #     final_x += add_orthogonal(target_x, input_x)
-    #     final_y -= force
 
     match input_side:
         case "l":
@@ -89,11 +61,6 @@ def get_coordinates_from_player():
     input_side = str(input())
     print("Choose a coordinate between 1 and 13")
     input_coordinate = int(input())
-
-    #input_x = int(input())
-    #print("Choose y:")
-    #input_y = int(input())
-    #return input_x, input_y
 
     return input_side, input_coordinate
 
