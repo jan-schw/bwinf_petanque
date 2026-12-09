@@ -22,7 +22,7 @@ def get_initial_coordinates():
 def create_initial_array():
     return [["0" for i in range(UPPER_BOUND)] for j in range(UPPER_BOUND)]
 
-def add_orthogonal(input_coordinate):
+def get_orthogonal(input_coordinate):
     orthogonal = random.randint(-1, 1)
 
     if input_coordinate + orthogonal < LOWER_BOUND or input_coordinate + orthogonal > UPPER_BOUND:
@@ -31,30 +31,74 @@ def add_orthogonal(input_coordinate):
     print("Threw with orthogonal {}".format(orthogonal))
     return orthogonal
 
-def throw(input_side, input_coordinate, player):
+def get_throw_coordinates(side, coordinate):
+    # go from 1-13 to 0-12 due to zero indexed arrays
+    final_x, final_y = coordinate - 1, coordinate - 1
     force = random.randint(0, 5)
+    orthogonal = get_orthogonal(coordinate)
 
-    #go from 1-13 to 0-12 due to zero indexed arrays
-    final_x, final_y = input_coordinate - 1, input_coordinate - 1
-
-    match input_side:
+    match side:
         case "l":
-            final_y += add_orthogonal(input_coordinate)
+            final_y += orthogonal
             final_x = force
         case "r":
-            final_y += add_orthogonal(input_coordinate)
+            final_y += orthogonal
             final_x = 12 - force
         case "b":
             final_y = 12 - force
-            final_x += add_orthogonal(input_coordinate)
+            final_x += orthogonal
         case "t":
             final_y = force
-            final_x += add_orthogonal(input_coordinate)
-
-
-    arr[final_y][final_x] = player
+            final_x += orthogonal
 
     print("Threw with force {}".format(force))
+    return final_x, final_y, orthogonal
+
+#symbol is being pushed from its position x,y from side with orthogonal
+def push(x, y, side, orthogonal, symbol):
+    new_x, new_y = x, y
+
+    match side:
+        case "l":
+            new_y += orthogonal
+            new_x += 1
+        case "r":
+            new_y += orthogonal
+            new_x -= 1
+        case "b":
+            new_y -= 1
+            new_x += orthogonal
+        case "t":
+            new_y += 1
+            new_x += orthogonal
+
+    #if new coordinates valid, replace and check for new push
+    if LOWER_BOUND <= new_y < UPPER_BOUND and LOWER_BOUND <= new_x < UPPER_BOUND:
+        target_symbol = arr[new_y][new_x]
+        arr[new_y][new_x] = symbol
+
+        if target_symbol != "0":
+            print("Landed on %s" % target_symbol)
+            push(new_x, new_y, side, orthogonal, target_symbol)
+
+    #coordinates invalid and X means target is off the map
+    elif symbol == "X":
+        print("Target has been pushed off the board! Draw!")
+        exit()
+
+
+
+def throw(input_side, input_coordinate, player):
+    final_x, final_y, orthogonal = get_throw_coordinates(input_side, input_coordinate)
+    target_symbol = arr[final_y][final_x]
+
+    arr[final_y][final_x] = current_player
+
+    #check if push is required
+    if target_symbol != "0":
+        print("Landed on %s" % target_symbol)
+        push(final_x, final_y, input_side, orthogonal, target_symbol)
+
 
 def get_coordinates_from_player():
     print("What side do you want to throw from? l - left, r - right, b - bottom, t - top")
