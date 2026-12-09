@@ -3,6 +3,7 @@
 UPPER_BOUND = 13
 LOWER_BOUND = 1
 
+#fancy method for printing the playing field
 def print_field(field_to_print: list):
     border = "-------------------------------------------"
     print(border)
