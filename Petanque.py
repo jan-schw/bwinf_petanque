@@ -1,14 +1,26 @@
 ﻿import random
-#ffff
+
 UPPER_BOUND = 13
 LOWER_BOUND = 1
 
 #fancy method for printing the playing field
 def print_field(field_to_print: list):
-    border = "-------------------------------------------"
+    border = "    -----------------------------------------"
+    top = "    "
+    for i in range(UPPER_BOUND):
+        if i + 1 <= 10:
+            top += "  " + str(i + 1) + ""    #nur eine Ziffer braucht mehr Leerzeichen
+        else:
+            top += " " + str(i + 1)     #weil Zahl schon einen Platz mehr einnimmt
+    print(top)
+    
     print(border)
     for i in range(UPPER_BOUND):
-        current = "|  "
+        if i + 1 < 10:
+            current = str(i+1) + "  |  "
+        else:
+            current = str(i+1) + " |  "
+            
         for ii in range(UPPER_BOUND):
             current += field_to_print[i][ii] + "  "
         current += "|"
@@ -20,7 +32,7 @@ def get_initial_coordinates():
     return random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1), random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1)
 
 def create_initial_array():
-    return [["0" for i in range(UPPER_BOUND)] for j in range(UPPER_BOUND)]
+    return [["-" for i in range(UPPER_BOUND)] for j in range(UPPER_BOUND)]
 
 def add_orthogonal(target_coordinate, input_coordinate):
     orthogonal = 0
