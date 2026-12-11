@@ -9,7 +9,7 @@ def print_field(field_to_print: list):
     top = "    "
     for i in range(UPPER_BOUND):
         if i + 1 <= 10:
-            top += "  " + str(i + 1) + ""    #nur eine Ziffer braucht mehr Leerzeichen
+            top += "  " + str(i + 1)    #nur eine Ziffer braucht mehr Leerzeichen
         else:
             top += " " + str(i + 1)     #weil Zahl schon einen Platz mehr einnimmt
     print(top)
@@ -81,12 +81,28 @@ def throw(input_x, input_y, player):
     print("Threw with force {}".format(force))
 
 def get_coordinates_from_player():
-    print("Use values between 1 and 13")
-    print("Choose x:")
-    input_x = int(input())
-    print("Choose y:")
-    input_y = int(input())
-    return input_x, input_y
+    print("Choose your throwing point wisely. One coordinate has to be 1 or 13, because you are throwing off the margin. The other one can be between 1 and 13:")
+    print("(Type 'q' to quit the game)")
+    while True:
+        input_x = input("Choose horizontal: ").strip().lower()
+        if input_x == "q":  # quit game
+            return None, None
+
+        input_y = input("Choose vertical: ").strip().lower()
+        if input_y == "q":  # quit game
+            return None, None
+
+        try:
+            input_x = int(input_x)  # zu int umwechseln
+            input_y = int(input_y)
+        except ValueError:
+            print("Invalid input. Please enter whole numbers only. Try again:")
+            continue
+
+        if input_x == 1 or input_x == 13 or input_y == 1 or input_y == 13:
+            return input_x, input_y
+        else:
+            print("Either x or y has to be 1 or 13. Try again:")
 
 def validate_coordinates(input_x, input_y):
     valid = False
@@ -120,6 +136,10 @@ while True:
     player_x, player_y = get_coordinates_from_player()
     is_valid = validate_coordinates(player_x, player_y)
 
+    if player_x is None:
+        print("Game exited.")
+        break
+    
     if is_valid:
         throw(player_x, player_y, current_player)
         print_field(arr)
@@ -127,3 +147,4 @@ while True:
     else:
         print("Invalid coordinates!")
         continue
+
