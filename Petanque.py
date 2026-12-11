@@ -49,60 +49,87 @@ def add_orthogonal(target_coordinate, input_coordinate):
     print("Threw with orthogonal {}".format(orthogonal))
     return orthogonal
 
-def throw(input_x, input_y, player):
+def throw(margin, input_x, input_y, player):
     force = random.randint(0, 5)
     #orthogonal = random.randint(0, 1)
 
     #go from 1-13 to 0-12 due to zero indexed arrays
     final_x, final_y = input_x - 1, input_y - 1
+    dir_x, dir_y = 0, 0   # merkt sich die Wurfrichtung für späteres Kugel verschieben
 
     #throwing from top to bottom
-    if input_x == LOWER_BOUND:
+    if margin == "top":
+        dir_x = 1
         final_x += force
         final_y += add_orthogonal(target_y, input_y)
 
     #throwing from bottom to top
-    elif input_x == UPPER_BOUND:
+    elif margin == "bottom":
+        dir_x = -1
         final_x -= force
         final_y += add_orthogonal(target_y, input_y)
 
     #throwing from left to right
-    elif input_y == LOWER_BOUND:
+    elif margin == "left":
+        dir_y = 1
         final_x += add_orthogonal(target_x, input_x)
         final_y += force
 
     #throwing from right to left
-    elif input_y == UPPER_BOUND:
+    elif margin == "right":
+        dir_y = -1
         final_x += add_orthogonal(target_x, input_x)
         final_y -= force
+
+    # NEU: Wenn Zielfeld nicht leer ist, alte Kugel um 1 Feld verschieben
+    if arr[final_x][final_y] != "-":
+        push_x, push_y = final_x + dir_x, final_y + dir_y
+        if 0 <= push_x < UPPER_BOUND and 0 <= push_y < UPPER_BOUND:
+            arr[push_x][push_y] = arr[final_x][final_y]
 
     arr[final_x][final_y] = player
 
     print("Threw with force {}".format(force))
 
-def get_coordinates_from_player():
+def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch wenn der Player nicht eine Koordinate mit 1 oder 13 wählt
     print("Choose your throwing point wisely. One coordinate has to be 1 or 13, because you are throwing off the margin. The other one can be between 1 and 13:")
     print("(Type 'q' to quit the game)")
     while True:
-        input_x = input("Choose horizontal: ").strip().lower()
-        if input_x == "q":  # quit game
-            return None, None
+        margin = input("Choose margin (top/bottom/left/right): ").strip().lower()
+        if margin == "q":
+            return None, None, None
 
-        input_y = input("Choose vertical: ").strip().lower()
-        if input_y == "q":  # quit game
-            return None, None
-
-        try:
-            input_x = int(input_x)  # zu int umwechseln
-            input_y = int(input_y)
-        except ValueError:
-            print("Invalid input. Please enter whole numbers only. Try again:")
+        if margin not in ("top", "bottom", "left", "right"):
+            print("Invalid margin. Please enter top, bottom, left or right. Try again:")
             continue
 
-        if input_x == 1 or input_x == 13 or input_y == 1 or input_y == 13:
-            return input_x, input_y
+        if margin in ("top", "bottom"):
+            coord_input = input("Choose column (horizontal 1 - 13): ").strip().lower()
         else:
-            print("Either x or y has to be 1 or 13. Try again:")
+            coord_input = input("Choose row (vertical 1 - 13): ").strip().lower()
+
+        if coord_input == "q":
+            return None, None, None
+
+        try:
+            coord = int(coord_input)
+        except ValueError:
+            print("Invalid input. Please enter a whole number (1 - 13). Try again:")
+            continue
+
+        if not (LOWER_BOUND <= coord <= UPPER_BOUND):
+            print("Number must be between 1 and 13. Try again:")
+            continue
+
+        # Setzt die Startkoordinaten passend zum gewählten Rand
+        if margin == "top":
+            return margin, LOWER_BOUND, coord
+        elif margin == "bottom":
+            return margin, UPPER_BOUND, coord
+        elif margin == "left":
+            return margin, coord, LOWER_BOUND
+        elif margin == "right":
+            return margin, coord, UPPER_BOUND
 
 def validate_coordinates(input_x, input_y):
     valid = False
@@ -133,18 +160,18 @@ while True:
     current_player = get_current_player(count)
     print("Turn player " + current_player + "!")
 
-    player_x, player_y = get_coordinates_from_player()
-    is_valid = validate_coordinates(player_x, player_y)
+    margin, player_x, player_y = get_coordinates_from_player()
 
-    if player_x is None:
+    if margin is None:                                          
         print("Game exited.")
         break
-    
+
+    is_valid = validate_coordinates(player_x, player_y)
+
     if is_valid:
-        throw(player_x, player_y, current_player)
+        throw(margin, player_x, player_y, current_player)
         print_field(arr)
         count += 1
     else:
         print("Invalid coordinates!")
         continue
-
