@@ -59,7 +59,7 @@ def add_orthogonal(target_coordinate, input_coordinate):
     print("Threw with orthogonal {}".format(orthogonal))
     return orthogonal
 
-def throw(margin, input_x, input_y, player):
+def throw(edge, input_x, input_y, player):
     force = random.randint(0, 5)
     #orthogonal = random.randint(0, 1)
 
@@ -68,25 +68,25 @@ def throw(margin, input_x, input_y, player):
     dir_x, dir_y = 0, 0   # merkt sich die Wurfrichtung für späteres Kugel verschieben
 
     #throwing from top to bottom
-    if margin == "top":
+    if edge == "top":
         dir_x = 1
         final_x += force
         final_y += add_orthogonal(target_y, input_y)
 
     #throwing from bottom to top
-    elif margin == "bottom":
+    elif edge == "bottom":
         dir_x = -1
         final_x -= force
         final_y += add_orthogonal(target_y, input_y)
 
     #throwing from left to right
-    elif margin == "left":
+    elif edge == "left":
         dir_y = 1
         final_x += add_orthogonal(target_x, input_x)
         final_y += force
 
     #throwing from right to left
-    elif margin == "right":
+    elif edge == "right":
         dir_y = -1
         final_x += add_orthogonal(target_x, input_x)
         final_y -= force
@@ -102,18 +102,19 @@ def throw(margin, input_x, input_y, player):
     print("Threw with force {}".format(force))
 
 def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch wenn der Player nicht eine Koordinate mit 1 oder 13 wählt
-    print("Choose your throwing point wisely. One coordinate has to be 1 or 13, because you are throwing off the margin. The other one can be between 1 and 13:")
+    print("Choose your throwing point wisely. First choose an edge to throw from, then a coordinate between 1 and 13!")
     print("(Type 'q' to quit the game)")
+
     while True:
-        margin = input("Choose margin (top/bottom/left/right): ").strip().lower()
-        if margin == "q":
+        edge = input("Choose edge (top/bottom/left/right): ").strip().lower()
+        if edge == "q":
             return None, None, None
 
-        if margin not in ("top", "bottom", "left", "right"):
-            print("Invalid margin. Please enter top, bottom, left or right. Try again:")
+        if edge not in ("top", "bottom", "left", "right"):
+            print("Invalid edge. Please enter top, bottom, left or right. Try again:")
             continue
 
-        if margin in ("top", "bottom"):
+        if edge in ("top", "bottom"):
             coord_input = input("Choose column (horizontal 1 - 13): ").strip().lower()
         else:
             coord_input = input("Choose row (vertical 1 - 13): ").strip().lower()
@@ -132,14 +133,14 @@ def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch we
             continue
 
         # Setzt die Startkoordinaten passend zum gewählten Rand
-        if margin == "top":
-            return margin, LOWER_BOUND, coord
-        elif margin == "bottom":
-            return margin, UPPER_BOUND, coord
-        elif margin == "left":
-            return margin, coord, LOWER_BOUND
-        elif margin == "right":
-            return margin, coord, UPPER_BOUND
+        if edge == "top":
+            return edge, LOWER_BOUND, coord
+        elif edge == "bottom":
+            return edge, UPPER_BOUND, coord
+        elif edge == "left":
+            return edge, coord, LOWER_BOUND
+        elif edge == "right":
+            return edge, coord, UPPER_BOUND
 
 def validate_coordinates(input_x, input_y):
     valid = False
@@ -170,16 +171,16 @@ while True:
     current_player = get_current_player(count)
     print("Turn player " + current_player + "!")
 
-    margin, player_x, player_y = get_coordinates_from_player()
+    edge, player_x, player_y = get_coordinates_from_player()
 
-    if margin is None:                                          
+    if edge is None:
         print("Game exited.")
         break
 
     is_valid = validate_coordinates(player_x, player_y)
 
     if is_valid:
-        throw(margin, player_x, player_y, current_player)
+        throw(edge, player_x, player_y, current_player)
         print_field(arr)
         count += 1
     else:
