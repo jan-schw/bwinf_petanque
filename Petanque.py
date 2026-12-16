@@ -59,47 +59,81 @@ def add_orthogonal(target_coordinate, input_coordinate):
     print("Threw with orthogonal {}".format(orthogonal))
     return orthogonal
 
-def throw(edge, input_x, input_y, player):
+#symbol is being pushed from its position x,y from side with orthogonal
+def push(x, y, side, orthogonal, symbol):
+    new_x, new_y = x, y
+
+    match side:
+        case "left":
+            new_y += orthogonal
+            new_x += 1
+        case "right":
+            new_y += orthogonal
+            new_x -= 1
+        case "bottom":
+            new_y -= 1
+            new_x += orthogonal
+        case "top":
+            new_y += 1
+            new_x += orthogonal
+
+    #if new coordinates valid, replace and check for new push
+    if LOWER_BOUND <= new_y < UPPER_BOUND and LOWER_BOUND <= new_x < UPPER_BOUND:
+        target_symbol = arr[new_y][new_x]
+        arr[new_y][new_x] = symbol
+
+        if target_symbol != "-":
+            print("Landed on %s" % target_symbol)
+            push(new_x, new_y, side, orthogonal, target_symbol)
+
+    #coordinates invalid and X means target is off the map
+    elif symbol == "X":
+        print("Target has been pushed off the board! Draw!")
+        exit()
+
+def get_orthogonal(input_coordinate):
+    orthogonal = random.randint(-1, 1)
+
+    if input_coordinate + orthogonal < LOWER_BOUND or input_coordinate + orthogonal > UPPER_BOUND:
+        orthogonal = 0
+
+    print("Threw with orthogonal {}".format(orthogonal))
+    return orthogonal
+
+def get_throw_coordinates(edge, coordinate):
+    # go from 1-13 to 0-12 due to zero indexed arrays
+    final_x, final_y = coordinate - 1, coordinate - 1
     force = random.randint(0, 5)
-    #orthogonal = random.randint(0, 1)
+    orthogonal = get_orthogonal(coordinate)
 
-    #go from 1-13 to 0-12 due to zero indexed arrays
-    final_x, final_y = input_x - 1, input_y - 1
-    dir_x, dir_y = 0, 0   # merkt sich die Wurfrichtung für späteres Kugel verschieben
-
-    #throwing from top to bottom
-    if edge == "top":
-        dir_x = 1
-        final_x += force
-        final_y += add_orthogonal(target_y, input_y)
-
-    #throwing from bottom to top
-    elif edge == "bottom":
-        dir_x = -1
-        final_x -= force
-        final_y += add_orthogonal(target_y, input_y)
-
-    #throwing from left to right
-    elif edge == "left":
-        dir_y = 1
-        final_x += add_orthogonal(target_x, input_x)
-        final_y += force
-
-    #throwing from right to left
-    elif edge == "right":
-        dir_y = -1
-        final_x += add_orthogonal(target_x, input_x)
-        final_y -= force
-
-    # NEU: Wenn Zielfeld nicht leer ist, alte Kugel um 1 Feld verschieben
-    if arr[final_x][final_y] != "-":
-        push_x, push_y = final_x + dir_x, final_y + dir_y
-        if 0 <= push_x < UPPER_BOUND and 0 <= push_y < UPPER_BOUND:
-            arr[push_x][push_y] = arr[final_x][final_y]
-
-    arr[final_x][final_y] = player
+    match edge:
+        case "left":
+            final_y += orthogonal
+            final_x = force
+        case "right":
+            final_y += orthogonal
+            final_x = 12 - force
+        case "bottom":
+            final_y = 12 - force
+            final_x += orthogonal
+        case "top":
+            final_y = force
+            final_x += orthogonal
 
     print("Threw with force {}".format(force))
+    return final_x, final_y, orthogonal
+
+def throw(edge, input_coordinate, player):
+    final_x, final_y, orthogonal = get_throw_coordinates(edge, input_coordinate)
+    target_symbol = arr[final_y][final_x]
+
+    # NEU: Wenn Zielfeld nicht leer ist, alte Kugel um 1 Feld verschieben
+    if target_symbol != "-":
+        print("Landed on %s" % target_symbol)
+        push(final_x, final_y, edge, orthogonal, target_symbol)
+
+    arr[final_y][final_x] = player
+
 
 def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch wenn der Player nicht eine Koordinate mit 1 oder 13 wählt
     print("Choose your throwing point wisely. First choose an edge to throw from, then a coordinate between 1 and 13!")
@@ -131,25 +165,7 @@ def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch we
         if not (LOWER_BOUND <= coord <= UPPER_BOUND):
             print("Number must be between 1 and 13. Try again:")
             continue
-
-        # Setzt die Startkoordinaten passend zum gewählten Rand
-        if edge == "top":
-            return edge, LOWER_BOUND, coord
-        elif edge == "bottom":
-            return edge, UPPER_BOUND, coord
-        elif edge == "left":
-            return edge, coord, LOWER_BOUND
-        elif edge == "right":
-            return edge, coord, UPPER_BOUND
-
-def validate_coordinates(input_x, input_y):
-    valid = False
-    if (input_x == LOWER_BOUND or input_x == UPPER_BOUND) and LOWER_BOUND <= input_y <= UPPER_BOUND:
-        valid = True
-    elif (input_y == LOWER_BOUND or input_y == UPPER_BOUND) and LOWER_BOUND <= input_x <= UPPER_BOUND:
-        valid = True
-
-    return valid
+        return edge, coord
 
 def get_current_player(round_count):
     if count % 2 == 0:
@@ -171,18 +187,12 @@ while True:
     current_player = get_current_player(count)
     print("Turn player " + current_player + "!")
 
-    edge, player_x, player_y = get_coordinates_from_player()
+    edge, player_coordinate = get_coordinates_from_player()
 
     if edge is None:
         print("Game exited.")
         break
 
-    is_valid = validate_coordinates(player_x, player_y)
-
-    if is_valid:
-        throw(edge, player_x, player_y, current_player)
-        print_field(arr)
-        count += 1
-    else:
-        print("Invalid coordinates!")
-        continue
+    throw(edge, player_coordinate, current_player)
+    print_field(arr)
+    count += 1
