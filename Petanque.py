@@ -3,31 +3,41 @@
 UPPER_BOUND = 13
 LOWER_BOUND = 1
 
-#fancy method for printing the playing field
-def print_field(field_to_print: list):
-    border = "    -----------------------------------------"
-    top = "    "
+def get_numbers_horizontal():
+    line = "    "
     for i in range(UPPER_BOUND):
         if i + 1 <= 10:
-            top += "  " + str(i + 1)    #nur eine Ziffer braucht mehr Leerzeichen
+            line += "  " + str(i + 1)    #nur eine Ziffer braucht mehr Leerzeichen
         else:
-            top += " " + str(i + 1)     #weil Zahl schon einen Platz mehr einnimmt
-    print(top)
-    
-    print(border)
-    for i in range(UPPER_BOUND):
-        if i + 1 < 10:
-            current = str(i+1) + "  |  "
-        else:
-            current = str(i+1) + " |  "
-            
-        for ii in range(UPPER_BOUND):
-            current += field_to_print[i][ii] + "  "
-        current += "|"
-        print(current)
+            line += " " + str(i + 1)     #weil Zahl schon einen Platz mehr einnimmt
+    return line
+
+def get_current_line(index: int, field_to_print: list):
+    if index + 1 < 10:
+        current = str(index + 1) + "  |  "
+    else:
+        current = str(index + 1) + " |  "
+
+    for ii in range(UPPER_BOUND):
+        current += field_to_print[index][ii] + "  "
+    current += "|"
+    return current
+
+#fancy method for printing the playing field
+def print_field(field_to_print: list):
+    numbers_horizontal = get_numbers_horizontal()
+    print(numbers_horizontal)
+
+    border = "    -----------------------------------------"
     print(border)
 
-#create random goal coordinates
+    for i in range(UPPER_BOUND):
+        current = get_current_line(i, field_to_print)
+        print(current)
+
+    print(border)
+
+#create random target coordinates
 def get_initial_coordinates():
     return random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1), random.randint(LOWER_BOUND - 1, UPPER_BOUND - 1)
 
