@@ -167,6 +167,16 @@ def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch we
             continue
         return edge, coord
 
+def count_symbol(target_x, target_y, symbol):
+    count = 0
+
+    for i in range(target_x - 1, target_x + 1):
+        for j in range(target_y - 1, target_y + 1):
+            if 0 <= i <= 12 and 0 <= j <= 12:
+                if arr[i][j] == symbol:
+                    count += 1
+    return count
+
 def get_current_player(round_count):
     if count % 2 == 0:
         player = "1"
@@ -177,13 +187,16 @@ def get_current_player(round_count):
 
 print("Time for Petanque!")
 
+number_rounds = int(input("Choose a number of rounds! "))
+print("wow so many rounds! %d" % number_rounds)
+
 arr = create_initial_array()
 target_x,target_y = get_initial_coordinates()
 arr[target_x][target_y] = "X"
 print_field(arr)
 
 count = 0
-while True:
+while count / 2 < number_rounds:
     current_player = get_current_player(count)
     print("Turn player " + current_player + "!")
 
@@ -196,3 +209,7 @@ while True:
     throw(edge, player_coordinate, current_player)
     print_field(arr)
     count += 1
+    print(f"count is {count}, wanted number of rounds is {number_rounds}")
+
+number_of_ones = count_symbol(target_x, target_y, "1")
+number_of_twos = count_symbol(target_x, target_y, "2")
