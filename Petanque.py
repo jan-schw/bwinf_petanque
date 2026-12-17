@@ -170,8 +170,8 @@ def get_coordinates_from_player(): #hier habe ich den Exit eingebaut und auch we
 def count_symbol(target_x, target_y, symbol):
     count = 0
 
-    for i in range(target_x - 1, target_x + 1):
-        for j in range(target_y - 1, target_y + 1):
+    for i in range(target_x - 1, target_x + 2):
+        for j in range(target_y - 1, target_y + 2):
             if 0 <= i <= 12 and 0 <= j <= 12:
                 if arr[i][j] == symbol:
                     count += 1
@@ -184,6 +184,22 @@ def get_current_player(round_count):
     else:
         player = "2"
     return player
+
+def print_result(number_of_ones, number_of_twos):
+    if number_of_ones == number_of_twos:
+        print("Equal number of points, draw!")
+    elif number_of_ones > number_of_twos:
+        print("Player 1 wins!")
+    else:
+        print("Player 2 wins!")
+
+def get_target_coordinates_at_end():
+    for i in range(0, len(arr)):
+        for j in range(0, len(arr[i])):
+            current = arr[i][j]
+            if current == "X":
+                return i, j
+    return -1,-1
 
 print("Time for Petanque!")
 
@@ -211,5 +227,14 @@ while count / 2 < number_rounds:
     count += 1
     print(f"count is {count}, wanted number of rounds is {number_rounds}")
 
+print("---------------------------------------------------------")
+print("End of game! Results:")
+
+target_x, target_y = get_target_coordinates_at_end()
 number_of_ones = count_symbol(target_x, target_y, "1")
 number_of_twos = count_symbol(target_x, target_y, "2")
+
+print(f"Points Player 1: {number_of_ones}")
+print(f"Points Player 2: {number_of_twos}")
+
+print_result(number_of_ones, number_of_twos)
