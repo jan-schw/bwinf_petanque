@@ -204,8 +204,6 @@ def get_target_coordinates_at_end():
 print("Time for Petanque!")
 
 number_rounds = int(input("Choose a number of rounds! "))
-print("wow so many rounds! %d" % number_rounds)
-
 arr = create_initial_array()
 target_x,target_y = get_initial_coordinates()
 arr[target_x][target_y] = "X"
@@ -225,7 +223,6 @@ while count / 2 < number_rounds:
     throw(edge, player_coordinate, current_player)
     print_field(arr)
     count += 1
-    print(f"count is {count}, wanted number of rounds is {number_rounds}")
 
 print("---------------------------------------------------------")
 print("End of game! Results:")
